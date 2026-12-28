@@ -1,34 +1,58 @@
-# This alias updates Nix Flakes and Rebuilds
-alias fu='(cd /etc/nixos && sudo nixos-rebuild switch --flake .#K10)'
+# Recompile XMonad
+alias rec='xmonad --recompile'
 
-# This alias updates Nix Build and Nix Env
-alias fub='(cd /etc/nixos && nix build .#nixosConfigurations.K10.config.system.build.toplevel)'
-
-# This alias runs your personal update script located at /home/j3ll0/update.sh.
-alias up='sudo /home/j3ll0/nix_update.sh'
-
-# This alias updates nix user packages.
-alias packup='nix-env -u "*"'
-
-# This alias updates flatpaks
+# Update Flatpaks
 alias flatup='flatpak update'
 
-# This alias trims the Samsung nVME and the Crucial nVME.
-alias trim='sudo fstrim -v / ; sudo fstrim -v /mnt/data'
+# Get the WM_CLASS name of a window
+alias wname='xprop | grep WM_CLASS'
 
-# This alias will change the current directory to the dotfiles directory
-# in your home folder. This is a common location for configuration files.
-alias dot='cd /etc/nixos/'
+# Trim Samsung and Crucial NVMe drives
+alias trim='sudo fstrim -v / && sudo fstrim -v /mnt/0618d31f-4e05-4fc0-8db1-9d62bebab4d0/'
 
-# This alias is for the `ls` command, adding the `--color=auto` option to make
-# the output more readable.
+# Jump to dotfiles repo
+alias dot='cd ~/dotfiles'
+
+# Open dotfiles repo on GitHub
+alias gitcheck='gh repo view KingTurboFox1980/dotfiles --web >/dev/null 2>&1 &'
+
+# Colorized ls and grep
 alias ls='ls --color=auto'
-
-# This alias is for the `grep` command, adding the `--color=auto` option.
 alias grep='grep --color=auto'
 
-# This alias is for the `sudo nvim` command.
+# Edit with sudo neovim preserving environment
 alias v='sudo -E nvim'
 
-# This alias checks the xmonad config for new or changed keybinds and updates the keybinds scripts.
-alias keys='.config/scripts/update_xmonad_keys.sh'
+# Update XMonad keybinds script (works from any folder)
+alias keys="$HOME/.config/scripts/update_xmonad_keys.sh"
+
+# Ookla Speedtest CLI
+alias speedtest='speedtest-cli'
+
+alias gitsync="$HOME/.config/scripts/github_sync_check.sh"
+
+# Push latest configs to GitHub (KingTurboFox1980/dotfiles)
+syncdots() {
+    local SRC="/mnt/0618d31f-4e05-4fc0-8db1-9d62bebab4d0/Endeavour_xmonad"
+    if [ ! -d "$SRC" ]; then
+        echo "Source folder not found: $SRC (is the drive mounted?)"
+        return 1
+    fi
+
+    # Copy all files and folders into ~/dotfiles (keeps ~/dotfiles/.git intact)
+    cp -a "$SRC"/. ~/dotfiles/
+    # Remove any nested .git folders so subfolders upload their actual files
+    find ~/dotfiles -mindepth 2 -name '.git' -exec rm -rf {} +
+
+    cd ~/dotfiles || return
+    git add -A
+    if git diff --cached --quiet; then
+        echo "No changes to push."
+    else
+        git commit -m "Update Endeavour_xmonad $(date '+%Y-%m-%d %H:%M')"
+        git push
+        echo "Synced to GitHub!"
+    fi
+    cd - >/dev/null || return
+}
+
