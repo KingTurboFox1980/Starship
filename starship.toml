@@ -1,90 +1,54 @@
 # Don't print a new line at the start of the prompt
 add_newline = false
-# Pipes ╰─ ╭─
-# Powerline symbols                                     
-# Wedges 🭧🭒 🭣🭧🭓
-# Random noise 🬖🬥🬔🬗
-# Cool stuff 󰜥   
+# Pipes: ╰─ ╭─
+# Powerline symbols:                                  
+# Wedges: 🭧🭒 🭣🭧🭓
+# Cool stuff: 󰜥   
 
-# format = """
-# $cmd_duration$username$hostname $directory $git_branch
-# $character
-# """
 format = """
-$cmd_duration 󰜥 $directory $git_branch
-$character
+╭─$username$hostname$cmd_duration$directory$git_branch$git_status$fill$time
+╰─$character
 """
 
-# Replace the "❯" symbol in the prompt with "➜"
-[character]                            # The name of the module we are configuring is "character"
-success_symbol = "[   ](bold fg:#9580ff)"
-error_symbol = "[   ](bold fg:red)"
+[fill]
+symbol = "·"
+style = "dimmed fg:#6272a4"
 
-# Disable the package module, hiding it from the prompt completely
+[os]
+disabled = true
+style = "bold fg:#bd93f9"
+
+[character]
+success_symbol = "[  ](bold fg:#9580ff)"
+error_symbol = "[  ](bold fg:#ff5555)"
+
 [package]
 disabled = true
 
-[git_branch]
-style = "bg: cyan"
-symbol = "󰘬"
-truncation_length = 12
-truncation_symbol = ""
-format = "󰜥 [](bold fg:cyan)[$symbol $branch(:$remote_branch)](fg:black bg:cyan)[ ](bold fg:cyan)"
-
-[git_commit]
-commit_hash_length = 4
-tag_symbol = " "
-
-[git_state]
-format = '[\($state( $progress_current of $progress_total)\)]($style) '
-cherry_pick = "[🍒 PICKING](bold red)"
-
-[git_status]
-conflicted = " 🏳 "
-ahead = " 🏎💨 "
-behind = " 😰 "
-diverged = " 😵 "
-untracked = " 🤷 ‍"
-stashed = " 📦 "
-modified = " 📝 "
-staged = '[++\($count\)](#ff9580)'
-renamed = " ✍️ "
-deleted = " 🗑 "
+[username]
+style_user = "bold bg:#bd93f9 fg:#282a36"
+style_root = "bold bg:#ff5555 fg:#f8f8f2"
+format = "[](bold fg:#bd93f9)[󰣇 $user]($style)"
+disabled = false
+show_always = true
 
 [hostname]
 ssh_only = false
-format =  "[•$hostname](bg:cyan bold fg:black)[](bold fg:cyan)"
 trim_at = ".companyname.com"
+format = "[](bold fg:#bd93f9 bg:#8be9fd)[•$hostname](bold bg:#8be9fd fg:#282a36)[](bold fg:#8be9fd) "
 disabled = false
 
-[line_break]
-disabled = false
-
-[memory_usage]
-disabled = true
-threshold = -1
-symbol = " "
-style = "bold dimmed #ff9580"
-
-[time]
-disabled = true
-format = '🕙[\[ $time \]]($style) '
-time_format = "%T"
-
-[username]
-style_user = "bold bg:cyan fg:black"
-style_root = "red bold"
-format = "[](bold fg:cyan)[$user]($style)"
-disabled = false
-show_always = true
+[cmd_duration]
+min_time = 200
+format = "[](bold fg:#f1fa8c)[󰪢 $duration](bold bg:#f1fa8c fg:#282a36)[](bold fg:#f1fa8c) "
 
 [directory]
 home_symbol = "  "
 read_only = "  "
-style = "bg:#ff9580 fg:black"
+style = "bold bg:#ff9580 fg:#282a36"
 truncation_length = 6
 truncation_symbol = " ••/"
-format = '[](bold fg:#ff9580)[󰉋 $path]($style)[](bold fg:#ff9580)'
+format = "[](bold fg:#ff9580)[󰉋 $path]($style)[](bold fg:#ff9580)"
 
 [directory.substitutions]
 "Desktop" = "  "
@@ -95,6 +59,41 @@ format = '[](bold fg:#ff9580)[󰉋 $path]($style)[](bold fg:#ff9580)'
 "Videos" = "  "
 "GitHub" = " 󰊤 "
 
-[cmd_duration]
-min_time = 0
-format = '[](bold fg:yellow)[󰪢 $duration](bold bg:yellow fg:black)[](bold fg:yellow)'
+[git_branch]
+symbol = "󰘬"
+truncation_length = 14
+truncation_symbol = "…"
+format = " 󰜥 [](bold fg:#50fa7b)[$symbol $branch(:$remote_branch)](bold fg:#282a36 bg:#50fa7b)[](bold fg:#50fa7b)"
+
+[git_status]
+format = ' [\[$all_status$ahead_behind\]]($style)'
+style = "bold fg:#ff79c6"
+conflicted = "🏳 "
+ahead = "⇡${count} "
+behind = "⇣${count} "
+diverged = "⇕ "
+untracked = "?${count} "
+stashed = "📦 "
+modified = "!${count} "
+staged = "+${count} "
+renamed = "»${count} "
+deleted = "✘${count} "
+
+[git_commit]
+commit_hash_length = 4
+tag_symbol = " "
+
+[git_state]
+format = " [\\($state( $progress_current of $progress_total)\\)]($style)"
+cherry_pick = "[🍒 PICKING](bold fg:#ff5555)"
+
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+format = "[ $time](dimmed fg:#bd93f9)"
+
+[memory_usage]
+disabled = true
+threshold = -1
+symbol = " "
+style = "bold dimmed fg:#ff9580"
